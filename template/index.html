@@ -192,7 +192,7 @@ function renderStatus(){
  let oldest=null,bad=0;
  const rows=DEFAULTS.map(u=>{const v=by[host(u)],h=host(u);if(!v)return`<div><span>${esc(h)}</span><span ${/zuerich-kultur/.test(h)?"":'class="warn"'}>${/zuerich-kultur/.test(h)?"manual list, not scraped":"not checked yet"}</span></div>`;
   const age=v.ok?(Date.now()-new Date(v.ok))/864e5:99,stale=age>8||v.err;if(stale)bad++;if(v.ok&&(!oldest||v.ok<oldest))oldest=v.ok;
-  return`<div><span>${esc(h)}</span><span class="${stale?"warn":""}">${f(v.ok)}${v.ok?`, ${v.n} events`:""}${v.err?` (last attempt failed: ${esc(v.err)})`:age>8?" (older than a week)":""}</span></div>`}).join("");
+  return`<div><span>${esc(h)}</span><span class="${stale?"warn":""}">${f(v.ok)}${v.ok?(v.n?`, ${v.n} events`:", no events found"):""}${v.err?` (last attempt failed: ${esc(v.err)})`:age>8?" (older than a week)":""}</span></div>`}).join("");
  $("#stat").innerHTML=rows;
  const fr=$("#fresh");fr.textContent=oldest?"Last checked "+f(oldest)+(bad?`, ${bad} source${bad>1?"s":""} need attention`:""):"No check recorded yet";fr.classList.toggle("warn",!!bad||!oldest);
 }

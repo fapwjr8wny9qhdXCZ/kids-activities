@@ -50,7 +50,11 @@ async function withPage(browser, url, fn) {
   await ctx.route('**/*', r => ['image', 'font', 'media'].includes(r.request().resourceType()) ? r.abort() : r.continue());
   const p = await ctx.newPage();
   try {
-    await p.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+    for (let a = 1; ; a++) {
+      try { await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); break; }
+      catch (e) { if (a >= 3) throw e; await p.waitForTimeout(2000 * a); }
+    }
+    await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await p.getByRole('button', { name: /^(ok|einverstanden|akzeptieren|alle akzeptieren)$/i }).first().click({ timeout: 1500 }).catch(() => {});
     return await fn(p);
   } finally { await ctx.close(); }
@@ -226,6 +230,7 @@ async function kikuka(browser) {
   const pages = await pmap([...Array(14).keys()], 4, async i => {
     const d = new Date(today); d.setDate(d.getDate() + i);
     const url = `https://kikuka.ch/kalender?start_date=${isoDate(d)}&age=&category=&district=&venue=&freecategory=`;
+    let failed = false;
     const cards = await withPage(browser, url, async p => {
       await p.waitForSelector('.c-event-entry a[href*="/event/"]', { timeout: 15000 }).catch(() => {});
       let last = -1;
@@ -246,9 +251,11 @@ async function kikuka(browser) {
           sched: (c.querySelector('.list-title .time') || c.querySelector('.list-view-time') || {}).textContent?.replace(/\s+/g, ' ') || ''
         };
       }).filter(Boolean));
-    });
-    return { d, cards };
+    }).catch(err => { console.log(`  kikuka ${isoDate(d)} FAILED: ${err.message.split('\n')[0]}`); return null; });
+    return { d, cards: cards || [], failed: !cards };
   });
+  const nFailed = pages.filter(x => x.failed).length;
+  if (nFailed > 3) throw new Error(`${nFailed} of 14 kikuka day pages failed to load`);
   for (const { d, cards } of pages) {
     let added = 0;
     for (const c of cards) {
@@ -396,9 +403,9 @@ async function ideesport(browser) {
   const place = ortLine.replace(/^Ort:\s*/, '').replace(/,\s*8\d{3}.*$/, '').trim();
   const out = [];
   for (let i = 0; i < L.length; i++) {
-    const d = L[i].match(/^(\d{2})\.(\d{2})\.(\d{4})$/); if (!d) continue;
-    const t = (L[i + 1] || '').match(/^(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})$/); if (!t) continue;
-    const rem = L[i + 2] && !/^(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Ort:)/.test(L[i + 2]) ? L[i + 2] : '';
+    // table rows arrive as one tab-separated line: "Sonntag<TAB>06.12.2026<TAB>14:30 - 17:00<TAB>remark"
+    const m = L[i].match(/(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})\s*(.*)$/); if (!m) continue;
+    const d = [null, m[1], m[2], m[3]], t = [null, m[4], m[5]], rem = m[6].trim();
     out.push(mk(SRC, { date: ymd(d[3], d[2], d[1]), time: `${t[1]} to ${t[2]}`, title, place, min: 0, max: 6,
       cost: 0, note: ['Free, no registration.', rem].filter(Boolean).join(' '), url: SRC }));
   }
@@ -411,16 +418,17 @@ async function tonhalle(browser) {
   const PAGES = ['familienkonzerte', 'kammermusik-fuer-kinder-kunterwunderbunt', 'kinder-matinee', 'orgeltag-fuer-kinder'];
   const SRC = 'https://www.tonhalle-orchester.ch/kinder-familien/familien/';
   const MON = { jan: 1, feb: 2, mär: 3, mrz: 3, apr: 4, mai: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, nov: 11, dez: 12 };
-  const DRE = /^(Mo|Di|Mi|Do|Fr|Sa|So)\.? (\d{1,2})\. ([A-Za-zäÄ]{3,})\.?$/;
+  const DRE = /^(Mo|Di|Mi|Do|Fr|Sa|So)\.? (\d{1,2})\. ([A-Za-zäÄöÖüÜ]{3,})\.?$/i;
   const out = [];
   for (const slug of PAGES) {
     const url = `https://www.tonhalle-orchester.ch/kinder-familien/${slug}/`;
     const txt = await withPage(browser, url, async p => { await p.waitForTimeout(1500); return p.evaluate(() => document.body.innerText); }).catch(() => '');
     const L = txt.split('\n').map(l => l.trim()).filter(Boolean);
-    const am = txt.match(/ab (\d{1,2}) Jahren/);
+    const am = txt.match(/ab (\d{1,2}) Jahren/i);
+    console.log(`  tonhalle ${slug}: ${L.length} lines`);
     const min = am ? +am[1] : null;
     for (let i = 0; i < L.length - 2; i++) {
-      const m = L[i].match(DRE), t = L[i + 1].match(/^(\d{1,2})[.:](\d{2}) Uhr$/);
+      const m = L[i].match(DRE), t = L[i + 1].match(/^(\d{1,2})[.:](\d{2}) Uhr$/i);
       const mo = m && MON[m[3].toLowerCase().slice(0, 3)];
       if (!m || !t || !mo) continue;
       // the page gives no year: take the first year in which this date falls on the stated weekday and is not in the past
@@ -430,7 +438,8 @@ async function tonhalle(browser) {
         if (d.getDay() === DOWMAP[m[1].toLowerCase()] && isoDate(d) >= TODAY) date = isoDate(d);
       }
       if (!date) continue;
-      const title = L[i + 2].replace(/^(Familienkonzert|Kunterwunderbunt|Kinder-Matinee):\s*/i, m0 => m0).trim();
+      let title = L[i + 2].trim();
+      if (title.length > 3 && title === title.toUpperCase()) title = title.toLowerCase().replace(/(^|[\s:\-«(])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
       const sold = /RESTKARTEN|AUSVERKAUFT/i.test(L.slice(i + 3, i + 6).join(' '));
       out.push(mk(SRC, { date, time: `${t[1].padStart(2, '0')}:${t[2]}`, title, place: /Abschlusskonzert|Familienkonzert|Matinee|Orgel/i.test(title + slug) ? 'Tonhalle Zürich' : 'Gemeinschaftszentrum', min,
         note: sold ? 'Few tickets left or sold out, check the site.' : '', url }));
@@ -461,12 +470,12 @@ const results = await Promise.all(Object.entries(SOURCES).map(async ([src, fn]) 
     console.log(`Scraping ${src}`);
     const ev = (await fn(browser)).filter(keep);
     console.log(`  ${src} -> ${ev.length} events`);
-    return { src, ev, err: ev.length ? null : 'no events found' };
+    return { src, ev, err: null };
   } catch (err) { console.log(`  ${src} -> FAILED (${err.message.split('\n')[0]}), keeping previous data`); return { src, ev: [], err: err.message.split('\n')[0] }; }
 }));
 for (const { src, ev, err } of results) {
   const prev = status[src] || {};
-  if (ev.length) { data = data.filter(e => e.source !== src).concat(ev); ok++; status[src] = { ok: NOW, tried: NOW, n: ev.length }; }
+  if (!err) { data = data.filter(e => e.source !== src).concat(ev); ok++; status[src] = { ok: NOW, tried: NOW, n: ev.length }; }   // zero events is a valid result, not an error
   else status[src] = { ok: prev.ok || null, tried: NOW, n: prev.n ?? 0, err };
 }
 await browser.close();
