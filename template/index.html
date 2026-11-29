@@ -71,12 +71,13 @@ input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px so
 .link{background:none;border:0;color:var(--accent);font-weight:600;font-size:.85rem;padding:6px}
 .more{background:none;border:0;padding:0;color:var(--accent,#7c6cff);font:inherit;cursor:pointer}
 .adv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.adv summary{cursor:pointer;font-weight:600}.adv summary small,.chip small{opacity:.7;font-weight:400}
+.stat{display:grid;gap:4px;font-size:.85rem}.stat div{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}.stat .warn{color:#e5484d;font-weight:600}.stat span:first-child{opacity:.8}#fresh.warn{color:#e5484d}
 .note{margin:.5rem 0 0;font-size:.85rem;opacity:.8;line-height:1.4}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div><h1>Kids activities</h1><div class="by">by Sim Lab</div></div></header>
+<header><div><h1>Kids activities</h1><div class="by">by Sim Lab</div><div class="by" id="fresh"></div></div></header>
 
 <div class="tb">
 <div class="wk"><button class="ib" id="prev" aria-label="Previous week">&lsaquo;</button><b id="range"></b><button class="ib" id="next" aria-label="Next week">&rsaquo;</button><button class="link" id="today" hidden>This week</button></div>
@@ -89,6 +90,7 @@ input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px so
 <div class="row" style="align-items:center"><button class="chip" id="ageOn"></button><span class="step" id="stepper"><button class="ib" id="aM" aria-label="Lower">&minus;</button><b id="aV"></b><button class="ib" id="aP" aria-label="Higher">+</button></span><span id="aU" class="status">years</span></div>
 <p class="lbl">Region</p><div class="row" id="regChips"></div>
 <p class="lbl">Sources</p><div class="row" id="srcChips"></div>
+<p class="lbl">Last checked (the job should run every Sunday)</p><div id="stat" class="stat"></div>
 <details class="adv" id="adv"><summary>Advanced filters <small id="advSum"></small></summary>
 <p class="lbl">Cost</p>
 <div class="row" style="align-items:center"><button class="chip" id="costOn"></button><span class="step" id="costStep"><button class="ib" id="cM" aria-label="Lower">&minus;</button><b id="cV"></b><button class="ib" id="cP" aria-label="Higher">+</button></span><span id="cU" class="status">CHF</span><button class="chip" id="keepOn" aria-pressed="true">Lunches, painting and candle dipping ignore the limit</button></div>
@@ -111,7 +113,7 @@ input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px so
 </dialog>
 
 <script>
-const DEFAULTS=["https://kikuka.ch/kalender","https://gz-zh.ch/","https://zko.ch/kids/kinderkonzerte/","https://www.stadt-zuerich.ch/de/stadtleben/zusammenleben/in-den-quartieren/familienfreizeit/in-ganz-zuerich.html","https://kinderregion.ch/de/ausflugsideen/","https://www.zuerich-kultur.ch/zuerich/kinder/","https://kreisflohmi.ch/","https://theater-purpur.ch/theater","https://www.ideesport.ch/de/angebot/minimove/minimove-kern"];
+const DEFAULTS=["https://kikuka.ch/kalender","https://gz-zh.ch/","https://zko.ch/kids/kinderkonzerte/","https://www.tonhalle-orchester.ch/kinder-familien/familien/","https://www.stadt-zuerich.ch/de/stadtleben/zusammenleben/in-den-quartieren/familienfreizeit/in-ganz-zuerich.html","https://kinderregion.ch/de/ausflugsideen/","https://www.zuerich-kultur.ch/zuerich/kinder/","https://kreisflohmi.ch/","https://theater-purpur.ch/theater","https://www.ideesport.ch/de/angebot/minimove/minimove-kern"];
 const DAYS=[[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"],[6,"Sat"],[0,"Sun"]];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -131,9 +133,11 @@ function weekOf(o){const t=new Date();t.setHours(12,0,0,0);const m=new Date(t);m
 
 const EVENTS=/*EVENTS*/[]/*END*/;
 const RULES=/*RULES*/[]/*END*/;
+const STATUS=/*STATUS*/{}/*END*/;
 let advOff=new Set(store.get("ka.advOff",[])); // rules the user has switched off (their events are shown)
 let costMax=store.get("ka.cost",20);let keepOn=store.get("ka.keep",true); // CHF, or null for any cost
-const hid=e=>(e.x||[]).some(id=>!advOff.has(id))||(!advOff.has("baby")&&e.max!=null&&e.max<=1)||(costMax!=null&&e.cost!=null&&e.cost>costMax&&!(e.k&&keepOn));
+const hidC=e=>(e.x||[]).some(id=>!advOff.has(id))||(!advOff.has("baby")&&e.max!=null&&e.max<=1);
+const hid=e=>hidC(e)||(costMax!=null&&e.cost!=null&&e.cost>costMax&&!(e.k&&keepOn));
 function save(){store.set("ka.sources",sources);store.set("ka.days",[...days]);store.set("ka.age2",ageLim);store.set("ka.reg",region);store.set("ka.advOff",[...advOff]);store.set("ka.cost",costMax);store.set("ka.keep",keepOn)}
 const fmt=(d,o)=>d.toLocaleDateString("en-GB",o);
 function renderBar(){
@@ -162,12 +166,17 @@ function renderEvents(){
  const list=[],ong=new Set(),alw=new Set();
  for(let i=0;i<7;i++){const d=new Date(w.mon);d.setDate(w.mon.getDate()+i);const k=iso(d),g=String(d.getDay());
   if(!days.has(d.getDay()))continue;
-  EVENTS.forEach(e=>{if(k>=e.date&&k<=(e.end||e.date)&&(!e.dow||e.dow.includes(g))&&hosts.has(host(e.source))&&(ageLim==null||e.min==null||e.min<ageLim)&&!hid(e)&&(region==="all"||e.reg==="city")){ongoing(e)?(e.always?alw:ong).add(e):list.push({...e,date:k})}})}
+  EVENTS.forEach(e=>{if(k>=e.date&&k<=(e.end||e.date)&&(!e.dow||e.dow.includes(g))&&hosts.has(host(e.source))&&(ageLim==null||e.min==null||e.min<ageLim)&&!e.c&&!hid(e)&&(region==="all"||e.reg==="city")){ongoing(e)?(e.always?alw:ong).add(e):list.push({...e,date:k})}})}
  const t=s=>fmt(new Date(s+"T12:00:00"),{day:"numeric",month:"short"});
  const og0=ong.size?`<details class="og"><summary>Limited run <span>${ong.size}</span></summary><div class="grid">`+[...ong].sort((a,b)=>a.title.localeCompare(b.title)).map(e=>`<article class="card mini"><h3>${esc(e.title)}</h3><div class="meta"><span>${e.date>iso(w.mon)?t(e.date)+" to "+t(e.end):"Until "+t(e.end)}</span>${e.place?`<span>${esc(e.place)}</span>`:""}${e.age?`<span class="tag">${esc(e.age)}</span>`:""}<span class="tag">${esc(host(e.source))}</span></div>${noteH(e.note)}<a href="${esc(e.url)}" target="_blank" rel="noopener">Details</a></article>`).join("")+"</div></details>":"";
  const dwt=e=>(e.dow==="12345"?"Mon to Fri":e.dow==="234560"?"Tue to Sun":"Daily")+(e.time?", "+e.time:"");
  const ogA=alw.size?`<details class="og"><summary>Drop in any time <span>${alw.size}</span></summary><div class="grid">`+[...alw].sort((a,b)=>a.title.localeCompare(b.title)).map(e=>`<article class="card mini"><h3>${esc(e.title)}</h3><div class="meta"><span>${dwt(e)}</span>${e.place?`<span>${esc(e.place)}</span>`:""}${e.age?`<span class="tag">${esc(e.age)}</span>`:""}<span class="tag">${esc(host(e.source))}</span></div>${noteH(e.note)}<a href="${esc(e.url)}" target="_blank" rel="noopener">Details</a></article>`).join("")+"</div></details>":"";
- const og=ogA+og0;
+ const t0=iso(new Date()),t1=iso(new Date(Date.now()+92*864e5)),cs=[];
+ EVENTS.forEach(e=>{if(!e.c||(e.end||e.date)<t0||e.date>t1||!hosts.has(host(e.source))||(ageLim!=null&&e.min!=null&&e.min>=ageLim)||hidC(e)||(region!=="all"&&e.reg!=="city"))return;
+  if(!e.end||e.end===e.date){if(!days.has(new Date(e.date+"T12:00:00").getDay()))return}cs.push(e)});
+ cs.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const ogC=cs.length?`<details class="og"><summary>Concerts and theatre <span>${cs.length}</span></summary><p class="note" style="margin:0 0 12px">Exceptions here: shows the next 3 months from today whatever week is selected, and the cost limit is not applied. Weekday, age, region and source filters still apply.</p><div class="grid">`+cs.map(e=>`<article class="card mini"><h3>${esc(e.title)}</h3><div class="meta"><span>${fmt(new Date(e.date+"T12:00:00"),{weekday:"short",day:"numeric",month:"short"})}${e.end&&e.end!==e.date?" to "+t(e.end):""}${e.time?", "+esc(e.time):""}</span>${e.place?`<span>${esc(e.place)}</span>`:""}${e.age?`<span class="tag">${esc(e.age)}</span>`:""}<span class="tag">${esc(host(e.source))}</span></div>${noteH(e.note)}<a href="${esc(e.url)}" target="_blank" rel="noopener">Details</a></article>`).join("")+"</div></details>":"";
+ const og=ogC+ogA+og0;
  if(!list.length){$("#out").innerHTML=og+'<div class="empty">No dated events for these filters. Try other weekdays, a higher age or another week.</div>';return}
  const by={};list.forEach(e=>(by[e.date]??=[]).push(e));
  $("#out").innerHTML=og+Object.keys(by).sort().map(d=>{
@@ -177,6 +186,16 @@ function renderEvents(){
  }).join("");
 }
 
+function renderStatus(){
+ const f=v=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Europe/Zurich",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"never";
+ const by={};Object.entries(STATUS).forEach(([u,v])=>by[host(u)]=v);
+ let oldest=null,bad=0;
+ const rows=DEFAULTS.map(u=>{const v=by[host(u)],h=host(u);if(!v)return`<div><span>${esc(h)}</span><span ${/zuerich-kultur/.test(h)?"":'class="warn"'}>${/zuerich-kultur/.test(h)?"manual list, not scraped":"not checked yet"}</span></div>`;
+  const age=v.ok?(Date.now()-new Date(v.ok))/864e5:99,stale=age>8||v.err;if(stale)bad++;if(v.ok&&(!oldest||v.ok<oldest))oldest=v.ok;
+  return`<div><span>${esc(h)}</span><span class="${stale?"warn":""}">${f(v.ok)}${v.ok?`, ${v.n} events`:""}${v.err?` (last attempt failed: ${esc(v.err)})`:age>8?" (older than a week)":""}</span></div>`}).join("");
+ $("#stat").innerHTML=rows;
+ const fr=$("#fresh");fr.textContent=oldest?"Last checked "+f(oldest)+(bad?`, ${bad} source${bad>1?"s":""} need attention`:""):"No check recorded yet";fr.classList.toggle("warn",!!bad||!oldest);
+}
 function renderAdv(){
  $("#advChips").innerHTML=RULES.filter(r=>r.n>0).map(r=>{const hide=!advOff.has(r.id);return`<button class="chip ${hide?"on":""}" data-a="${r.id}" aria-pressed="${hide}" title="${esc(r.hint)}">${esc(r.label)} <small>${r.n}</small></button>`}).join("");
  const on=costMax!=null;
@@ -192,7 +211,7 @@ $("#costOn").onclick=()=>{costMax=costMax==null?20:null;all()};
 $("#cM").onclick=()=>{costMax=Math.max(0,costMax-5);all()};
 $("#cP").onclick=()=>{costMax=Math.min(200,costMax+5);all()};
 $("#advReset").onclick=()=>{advOff=new Set();costMax=20;keepOn=true;all()};
-function all(){save();renderFilters();renderAdv();renderEvents()}
+function all(){save();renderFilters();renderAdv();renderStatus();renderEvents()}
 $("#days").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;const n=+b.dataset.d;days.has(n)?days.delete(n):days.add(n);all()};
 $("#srcChips").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;sources[+b.dataset.s].on=!sources[+b.dataset.s].on;all()};
 $("#ageOn").onclick=()=>{ageLim=ageLim==null?5:null;all()};

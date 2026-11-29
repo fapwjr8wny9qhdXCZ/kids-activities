@@ -170,5 +170,19 @@
    "hint": "The same event listed twice (same day, time, title and venue)",
    "builtin": true
   }
- ]
+ ],
+ "far": "Näfels|Naefels|Jona\\b|Rapperswil|Glarus|St\\. ?Gallen|Luzern|Lucerne|Bern\\b|Basel|Baden\\b|Aarau|Schaffhausen|Frauenfeld|Chur\\b|Olten|Einsiedeln|Pfäffikon SZ|Lachen|Schwyz|Wil SG|Wil\\b.*SG|Thun|Biel|Solothurn|Konstanz|Freiburg|Lenzburg|Brugg|Wohlen|Sursee|Stans|Altdorf|Appenzell|Wattwil|Weinfelden|Arbon|Kreuzlingen|Rheinfelden|Liestal",
+ "concert": {
+  "hosts": [
+   "zko.ch",
+   "tonhalle-orchester.ch",
+   "theater-purpur.ch"
+  ],
+  "titles": "Konzert|Theater|Oper\\b|Opern|Musical|Marionett|Puppen|Kasperli|Ballett|Orchester|Märchenspiel|Kammermusik",
+  "exclude_hosts": [
+   "gz-zh.ch",
+   "kreisflohmi.ch",
+   "ideesport.ch"
+  ]
+ }
 }

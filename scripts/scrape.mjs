@@ -407,6 +407,38 @@ async function ideesport(browser) {
 }
 
 // ---------- main ----------
+async function tonhalle(browser) {
+  const PAGES = ['familienkonzerte', 'kammermusik-fuer-kinder-kunterwunderbunt', 'kinder-matinee', 'orgeltag-fuer-kinder'];
+  const SRC = 'https://www.tonhalle-orchester.ch/kinder-familien/familien/';
+  const MON = { jan: 1, feb: 2, mär: 3, mrz: 3, apr: 4, mai: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, nov: 11, dez: 12 };
+  const DRE = /^(Mo|Di|Mi|Do|Fr|Sa|So)\.? (\d{1,2})\. ([A-Za-zäÄ]{3,})\.?$/;
+  const out = [];
+  for (const slug of PAGES) {
+    const url = `https://www.tonhalle-orchester.ch/kinder-familien/${slug}/`;
+    const txt = await withPage(browser, url, async p => { await p.waitForTimeout(1500); return p.evaluate(() => document.body.innerText); }).catch(() => '');
+    const L = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const am = txt.match(/ab (\d{1,2}) Jahren/);
+    const min = am ? +am[1] : null;
+    for (let i = 0; i < L.length - 2; i++) {
+      const m = L[i].match(DRE), t = L[i + 1].match(/^(\d{1,2})[.:](\d{2}) Uhr$/);
+      const mo = m && MON[m[3].toLowerCase().slice(0, 3)];
+      if (!m || !t || !mo) continue;
+      // the page gives no year: take the first year in which this date falls on the stated weekday and is not in the past
+      let date = null;
+      for (let y = today.getFullYear(); y <= today.getFullYear() + 2 && !date; y++) {
+        const d = new Date(y, mo - 1, +m[2], 12);
+        if (d.getDay() === DOWMAP[m[1].toLowerCase()] && isoDate(d) >= TODAY) date = isoDate(d);
+      }
+      if (!date) continue;
+      const title = L[i + 2].replace(/^(Familienkonzert|Kunterwunderbunt|Kinder-Matinee):\s*/i, m0 => m0).trim();
+      const sold = /RESTKARTEN|AUSVERKAUFT/i.test(L.slice(i + 3, i + 6).join(' '));
+      out.push(mk(SRC, { date, time: `${t[1].padStart(2, '0')}:${t[2]}`, title, place: /Abschlusskonzert|Familienkonzert|Matinee|Orgel/i.test(title + slug) ? 'Tonhalle Zürich' : 'Gemeinschaftszentrum', min,
+        note: sold ? 'Few tickets left or sold out, check the site.' : '', url }));
+    }
+  }
+  return out;
+}
+
 const SOURCES = {
   'https://kikuka.ch/kalender': kikuka,
   'https://gz-zh.ch/': gz,
@@ -415,21 +447,30 @@ const SOURCES = {
   'https://kreisflohmi.ch/': flohmi,
   'https://www.stadt-zuerich.ch/de/stadtleben/zusammenleben/in-den-quartieren/familienfreizeit/in-ganz-zuerich.html': stadt,
   'https://theater-purpur.ch/theater': purpur,
-  'https://www.ideesport.ch/de/angebot/minimove/minimove-kern': ideesport
+  'https://www.ideesport.ch/de/angebot/minimove/minimove-kern': ideesport,
+  'https://www.tonhalle-orchester.ch/kinder-familien/familien/': tonhalle
 };
 let data = JSON.parse(fs.readFileSync('data/events.json', 'utf8'));
 const browser = await chromium.launch();
 let ok = 0;
+const NOW = new Date().toISOString();
+let status = {};
+try { status = JSON.parse(fs.readFileSync('data/status.json', 'utf8')); } catch {}
 const results = await Promise.all(Object.entries(SOURCES).map(async ([src, fn]) => {
   try {
     console.log(`Scraping ${src}`);
     const ev = (await fn(browser)).filter(keep);
     console.log(`  ${src} -> ${ev.length} events`);
-    return { src, ev };
-  } catch (err) { console.log(`  ${src} -> FAILED (${err.message.split('\n')[0]}), keeping previous data`); return { src, ev: [] }; }
+    return { src, ev, err: ev.length ? null : 'no events found' };
+  } catch (err) { console.log(`  ${src} -> FAILED (${err.message.split('\n')[0]}), keeping previous data`); return { src, ev: [], err: err.message.split('\n')[0] }; }
 }));
-for (const { src, ev } of results) if (ev.length) { data = data.filter(e => e.source !== src).concat(ev); ok++; }
+for (const { src, ev, err } of results) {
+  const prev = status[src] || {};
+  if (ev.length) { data = data.filter(e => e.source !== src).concat(ev); ok++; status[src] = { ok: NOW, tried: NOW, n: ev.length }; }
+  else status[src] = { ok: prev.ok || null, tried: NOW, n: prev.n ?? 0, err };
+}
 await browser.close();
 fs.writeFileSync('data/events.json', JSON.stringify(data, null, 1));
+fs.writeFileSync('data/status.json', JSON.stringify(status, null, 1));
 console.log(`Done: ${ok}/${Object.keys(SOURCES).length} sources updated, ${data.length} events total`);
 if (!ok) process.exit(1);
