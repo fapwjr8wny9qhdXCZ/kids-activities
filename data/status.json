@@ -1,48 +1,48 @@
 {
  "https://kikuka.ch/kalender": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
-  "n": 167
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
+  "n": 0
  },
  "https://gz-zh.ch/": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 86
  },
  "https://zko.ch/kids/kinderkonzerte/": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 8
  },
  "https://kinderregion.ch/de/veranstaltungen/": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 12
  },
  "https://kreisflohmi.ch/": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 0
  },
  "https://www.stadt-zuerich.ch/de/stadtleben/zusammenleben/in-den-quartieren/familienfreizeit/in-ganz-zuerich.html": {
   "ok": "2026-12-06T04:56:06.929Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 23,
   "err": "fetch failed"
  },
  "https://theater-purpur.ch/theater": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 28
  },
  "https://www.ideesport.ch/de/angebot/minimove/minimove-kern": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
-  "n": 10
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
+  "n": 0
  },
  "https://www.tonhalle-orchester.ch/kinder-familien/familien/": {
-  "ok": "2026-12-17T09:39:02.372Z",
-  "tried": "2026-12-17T09:39:02.372Z",
+  "ok": "2026-12-17T09:50:22.503Z",
+  "tried": "2026-12-17T09:50:22.503Z",
   "n": 0
  }
 }
