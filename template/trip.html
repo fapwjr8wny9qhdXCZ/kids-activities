@@ -1,0 +1,137 @@
+<style>
+.trip{--fj:#3b82a8;--pine:#4c9a73;--sun:#e0a43b;--arc:#8a6fe0;--p1:var(--sun);--p2:var(--fj);--p3:var(--arc);--p4:var(--pine)}
+.trip .hero{position:relative;overflow:hidden;border-radius:26px;padding:28px 24px 24px;color:#fff;background:linear-gradient(135deg,#1f4f6e 0,#2f6f7a 45%,#3f8a63 100%);box-shadow:0 24px 50px -28px #1f4f6e}
+.trip .hero:after{content:"";position:absolute;inset:auto -20% -60% 30%;height:100%;background:radial-gradient(closest-side,rgba(255,214,140,.55),transparent);pointer-events:none}
+.trip .hero h2{margin:0;font-size:clamp(1.6rem,5vw,2.4rem);letter-spacing:-.02em;line-height:1.1;position:relative}
+.trip .hero p{margin:10px 0 0;max-width:34rem;opacity:.92;position:relative}
+.trip .dates{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85;margin-bottom:8px;position:relative}
+.trip .cd{display:inline-block;margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.9rem;position:relative}
+.trip .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:16px 0 0;position:relative}
+.trip .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 12px}
+.trip .stat b{display:block;font-size:1.5rem;line-height:1.1}
+.trip .stat span{font-size:.75rem;opacity:.85}
+.trip .mapwrap{display:grid;gap:18px;margin-top:22px;grid-template-columns:1fr}
+@media(min-width:760px){.trip .mapwrap{grid-template-columns:320px 1fr;align-items:start}}
+.trip .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.trip svg.map{width:100%;height:auto;display:block}
+.trip .map .land{fill:none}
+.trip .map text{font:600 10.5px ui-rounded,system-ui,sans-serif;fill:var(--ink)}
+.trip .map .circle{stroke:var(--mute);stroke-dasharray:3 4;stroke-width:1}
+.trip .map .circ-l{font-size:8.5px;fill:var(--mute);font-weight:500}
+.trip .map a{cursor:pointer}
+.trip .why{display:grid;gap:10px}
+.trip .why .card h4{margin:0 0 4px;font-size:.95rem}
+.trip .why .card p{margin:0;color:var(--mute);font-size:.9rem}
+.trip .nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin-top:14px;background:linear-gradient(var(--bg) 70%,transparent)}
+.trip .nav button{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:.88rem}
+.trip .nav button.on{color:#fff;border-color:transparent}
+.trip .phase{margin-top:26px;scroll-margin-top:64px}
+.trip .phase h3{margin:0;font-size:1.25rem;display:flex;align-items:center;gap:10px}
+.trip .phase h3 i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.trip .phase .when{color:var(--mute);font-size:.85rem;margin:2px 0 12px 22px}
+.trip .stops{position:relative;margin-left:5px;padding-left:20px;border-left:2px solid var(--c)}
+.trip .stop{position:relative;margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;scroll-margin-top:70px;transition:box-shadow .2s}
+.trip .stop:before{content:"";position:absolute;left:-28px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--c)}
+.trip .stop.hl{box-shadow:0 0 0 3px var(--c)}
+.trip .stop h4{margin:0;font-size:1.05rem}
+.trip .stop .d{font-size:.8rem;color:var(--mute);letter-spacing:.02em;margin-bottom:2px}
+.trip .stop p{margin:8px 0 0;font-size:.93rem}
+.trip .stop.t{padding:10px 14px;background:transparent;border-style:dashed}
+.trip .stop.t:before{width:8px;height:8px;left:-26px;top:16px;border-width:2px}
+.trip .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.trip .tag{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--ink)}
+.trip .tag svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trip .tag.n{background:var(--c);color:#fff}
+.trip .foot{margin:28px 0 0;color:var(--mute);font-size:.85rem;text-align:center}
+</style>
+
+<section class="trip" aria-label="Nordic and Baltic summer journey 2027">
+<div class="hero">
+ <div class="dates">12 June to 17 July 2027</div>
+ <h2>Nordic &amp; Baltic summer journey</h2>
+ <p>Five weeks from Zürich to the Arctic and back, slowly: scenic trains, sleeper trains and ferries as moving hotels, with the midnight sun and Swedish Midsummer along the way.</p>
+ <div class="cd" id="tripCd"></div>
+ <div class="stats">
+  <div class="stat"><b>36</b><span>days, about 5 weeks</span></div>
+  <div class="stat"><b>0</b><span>flights</span></div>
+  <div class="stat"><b>4</b><span>overnight ferries and trains</span></div>
+  <div class="stat"><b>1</b><span>rental car, returned where picked up</span></div>
+  <div class="stat"><b>~19°C</b><span>average lunchtime</span></div>
+ </div>
+</div>
+
+<div class="mapwrap">
+ <div class="card"><svg class="map" id="tripMap" viewBox="0 0 340 540" role="img" aria-label="Schematic route map"></svg>
+  <p class="lbl" style="margin:8px 0 0;text-align:center">Schematic route, tap a place to jump to it</p></div>
+ <div class="why">
+  <div class="card"><h4>No flights, no long drives</h4><p>Everything between cities is a train or a ferry, so the travelling is part of the trip rather than the bit in between.</p></div>
+  <div class="card"><h4>One car, no drop-off fee</h4><p>We rent a car only in Tromsø for the Senja days and bring it back to the same spot.</p></div>
+  <div class="card"><h4>Timed for the best weather</h4><p>Mid June to mid July is the driest window, with Midsummer in Sweden and the 24-hour midnight sun in Arctic Norway.</p></div>
+  <div class="card"><h4>Friends along the way</h4><p>Three nights in Ålen, with a day trip to the wooden mining town of Røros.</p></div>
+ </div>
+</div>
+
+<div class="nav" id="tripNav"></div>
+<div id="tripPhases"></div>
+<p class="foot">Zürich, then back to Zürich. Dates and transport as planned, check timetables before booking.</p>
+</section>
+
+<script>
+(()=>{
+const I={
+ train:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4M15 21l-2-4"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/></svg>',
+ ferry:'<svg viewBox="0 0 24 24"><path d="M3 17l2 3c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1l2-3-9-3-11 3zM7 14V8h10v6M12 8V4"/></svg>',
+ car:'<svg viewBox="0 0 24 24"><path d="M4 16v-3l2-5h12l2 5v3zM4 16v3h3v-3M17 16v3h3v-3"/><circle cx="8" cy="13" r=".6"/><circle cx="16" cy="13" r=".6"/></svg>',
+ walk:'<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.6"/><path d="M11 21l2-6-3-3 1-5 3 2 3 1M9 12l-3 2"/></svg>',
+ moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>'};
+const P=[
+ {id:"p1",c:"var(--p1)",name:"The Baltic sun belt",when:"12 to 22 June",short:"Baltics"},
+ {id:"p2",c:"var(--p2)",name:"Midsummer, archipelago and capitals",when:"23 June to 1 July",short:"Midsummer"},
+ {id:"p3",c:"var(--p3)",name:"Arctic midsummer and Senja",when:"2 to 8 July",short:"Arctic"},
+ {id:"p4",c:"var(--p4)",name:"Slow return, friends and home",when:"9 to 17 July",short:"Home"}];
+const S=[
+ {k:"gdansk",p:0,d:"12 to 13 June",n:2,t:"Gdańsk and Hel Peninsula, Poland",m:["train"],mt:"Day train via Berlin",h:"Historic Hanseatic old town, brick gothic architecture and a beach day on the narrow Hel Peninsula."},
+ {k:"nida",p:0,d:"14 to 16 June",n:3,t:"Curonian Spit (Nida), Lithuania",m:["train"],mt:"Regional transit",h:"UNESCO giant shifting sand dunes, the “Baltic desert”, pine forests and coastal relaxation in Nida."},
+ {k:"cesis",p:0,d:"17 to 19 June",n:3,t:"Gauja National Park (Cēsis), Latvia",m:["train"],mt:"Regional transit",h:"Medieval town of Cēsis, red sandstone cliffs, river valleys and forest hiking."},
+ {k:"lahemaa",p:0,d:"20 to 21 June",n:2,t:"Lahemaa National Park, Estonia",m:["train"],mt:"Regional transit",h:"Boardwalk hikes across the mirror-flat Viru bog and a rocky glacial coastline."},
+ {k:"tallinn",p:0,d:"22 June",n:1,t:"Tallinn to Stockholm",m:["ferry","moon"],mt:"Tallink Silja overnight ferry",h:"Evening departure from Tallinn, then wake up gliding through the Swedish archipelago."},
+ {k:"stockholm",p:1,d:"23 to 26 June",n:4,t:"Stockholm and the archipelago, Sweden",m:["walk","ferry"],mt:"On foot, public transit and local ferries",h:"Swedish Midsummer atmosphere, Gamla Stan, the Vasa Museum, Djurgården and island-hopping to Grinda and Vaxholm."},
+ {k:"tr1",p:1,d:"27 June",tr:1,t:"Stockholm to Oslo",m:["train"],mt:"High-speed train SJ X2000, about 5 hours"},
+ {k:"oslo",p:1,d:"28 to 30 June",n:3,t:"Oslo, Norway",m:["walk","train","ferry"],mt:"On foot, tram, metro and public fjord ferries",h:"The Opera House roof, Munch Museum, Aker Brygge and Tjuvholmen, Vigeland Sculpture Park, the Fram polar ship on Bygdøy, the Holmenkollen ski jump panorama and a hop to Hovedøya."},
+ {k:"bodo",p:1,d:"1 July",n:1,t:"Oslo to Trondheim to Bodø",m:["train","moon"],mt:"Dovrebahn day train, then the Nordlandbahn overnight sleeper",h:"Crossing the Arctic Circle (66°N) while sleeping through the bright summer night."},
+ {k:"hs1",p:2,d:"2 July",n:1,t:"Bodø to Tromsø",m:["ferry","moon"],mt:"Hurtigruten or Havila coastal ship, about 22 hours",h:"A scenic voyage across the Arctic sea, past the Lofoten mountain wall."},
+ {k:"tromso",p:2,d:"3 to 8 July",n:6,t:"Tromsø and Senja, Norway",m:["car","ferry"],mt:"Rental car, picked up and returned in Tromsø",h:"24-hour midnight sun, the summer ferry from Brensholmen to Botnhamn, dramatic peaks around Okshornan and Segla, turquoise fjord beaches and hiking in the Lyngen Alps up to the Blåisvatnet glacier lake."},
+ {k:"hs2",p:3,d:"9 to 10 July",n:2,t:"Tromsø to Trondheim",m:["ferry"],mt:"Hurtigruten or Havila coastal ship, southbound",h:"Two relaxing days on deck, gliding down the Helgeland coast."},
+ {k:"alen",p:3,d:"11 to 13 July",n:3,t:"Visiting friends in Ålen, Norway",m:["train"],mt:"Rørosbahn regional train, about 2 hours from Trondheim",h:"Time with friends, plus a day trip to the UNESCO wooden mining town of Røros, 25 minutes south by train."},
+ {k:"tr2",p:3,d:"14 July",tr:1,t:"Ålen to Oslo",m:["train"],mt:"Rørosbahn through Østerdalen, about 5.5 hours"},
+ {k:"kiel",p:3,d:"15 to 16 July",n:1,t:"Oslo to Kiel",m:["ferry","moon"],mt:"Color Line mini-cruise ferry",h:"A relaxed final night at sea, waking up in the Kiel Fjord."},
+ {k:"home",p:3,d:"17 July",tr:1,t:"Kiel to Zürich",m:["train"],mt:"Day train (ICE) or ÖBB Nightjet"}];
+const MI={train:"Train",ferry:"Ferry",car:"Car",walk:"Walking",moon:"Overnight"};
+const tag=m=>`<span class="tag">${I[m]}${MI[m]}</span>`;
+const stop=s=>{const ph=P[s.p];return`<article class="stop ${s.tr?"t":""}" id="st-${s.k}" style="--c:${ph.c}"><div class="d">${s.d}</div><h4>${s.t}</h4>${s.h?`<p>${s.h}</p>`:""}<div class="tags">${s.n?`<span class="tag n">${s.n} night${s.n>1?"s":""}</span>`:""}${s.m.map(tag).join("")}<span class="tag">${s.mt}</span></div></article>`};
+document.getElementById("tripPhases").innerHTML=P.map((ph,i)=>`<section class="phase" id="ph-${ph.id}" style="--c:${ph.c}"><h3><i></i>${ph.name}</h3><div class="when">${ph.when}</div><div class="stops">${S.filter(s=>s.p===i).map(stop).join("")}</div></section>`).join("");
+const nav=document.getElementById("tripNav");
+nav.innerHTML=P.map(ph=>`<button data-p="${ph.id}" style="--c:${ph.c}">${ph.short}</button>`).join("");
+nav.onclick=e=>{const b=e.target.closest("button");if(b)document.getElementById("ph-"+b.dataset.p).scrollIntoView({behavior:"smooth"})};
+if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)nav.querySelectorAll("button").forEach(b=>{const on=b.dataset.p===en.target.id.slice(3);b.classList.toggle("on",on);b.style.background=on?b.style.getPropertyValue("--c"):""})}),{rootMargin:"-30% 0px -60% 0px"});
+ document.querySelectorAll("#tripPhases .phase").forEach(el=>io.observe(el))}
+// schematic map
+const pts={zrh:[8.54,47.37,"Zürich","l"],gdn:[18.65,54.35,"Gdańsk","r","gdansk"],nid:[21.0,55.3,"Nida","r","nida"],ces:[25.27,57.31,"Cēsis","r","cesis"],lah:[25.9,59.55,"Lahemaa","r","lahemaa"],tal:[24.75,59.44,"Tallinn","b","tallinn"],sto:[18.07,59.33,"Stockholm","b","stockholm"],osl:[10.75,59.91,"Oslo","l","oslo"],tro:[10.4,63.43,"Trondheim","l","hs2"],bod:[14.4,67.28,"Bodø","l","bodo"],tms:[18.96,69.65,"Tromsø · Senja","l","tromso"],ale:[11.3,62.57,"Ålen","r","alen"],kie:[10.13,54.32,"Kiel","l","kiel"]};
+const K=14,X=(lo)=>(lo-3.5)*0.5*K*1.5+20,Y=(la)=>(71.5-la)*K*1.5*1.0+14;
+const seg=[["zrh","kie",3],["zrh","gdn",0],["gdn","nid",0],["nid","ces",0],["ces","lah",0],["lah","tal",0],["tal","sto",0],["sto","osl",1],["osl","tro",1],["tro","bod",1],["bod","tms",2],["tms","tro",3],["tro","ale",3],["ale","osl",3],["osl","kie",3]];
+const col=["var(--p1)","var(--p2)","var(--p3)","var(--p4)"];
+let svg='';
+const pc=Y(66.56);svg+=`<line class="circle" x1="0" x2="340" y1="${pc}" y2="${pc}"/><text class="circ-l" x="338" y="${pc-4}" text-anchor="end">Arctic Circle</text>`;
+seg.slice(1).forEach(([a,b,c])=>{const A=pts[a],B=pts[b];svg+=`<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}" stroke="${col[c]}" stroke-width="${c===3?2.2:3}" stroke-linecap="round" ${c===3?'stroke-dasharray="1 5"':""}/>`});
+// last leg Kiel back to Zürich
+{const A=pts.kie,B=pts.zrh;svg+=`<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}" stroke="${col[3]}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 5"/>`}
+Object.values(pts).forEach(([lo,la,nm,side,k])=>{const x=X(lo),y=Y(la),dx=side==="r"?9:side==="l"?-9:0,dy=side==="b"?18:4,an=side==="r"?"start":side==="l"?"end":"middle";
+ svg+=`<a data-k="${k||""}"><circle cx="${x}" cy="${y}" r="5.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}">${nm}</text></a>`});
+const map=document.getElementById("tripMap");map.innerHTML=svg;
+map.onclick=e=>{const a=e.target.closest("a");if(!a||!a.dataset.k)return;const el=document.getElementById("st-"+a.dataset.k);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),1800)};
+// countdown
+const cd=document.getElementById("tripCd"),start=new Date("2027-06-12T00:00:00"),end=new Date("2027-07-18T00:00:00"),now=new Date();
+const dd=Math.ceil((start-now)/864e5);
+cd.textContent=dd>1?`Departure in ${dd} days`:dd===1?"Departure tomorrow":now<end?"We are on the road":"What a trip";
+})();
+</script>

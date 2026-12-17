@@ -72,12 +72,15 @@ input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px so
 .more{background:none;border:0;padding:0;color:var(--accent,#7c6cff);font:inherit;cursor:pointer}
 .adv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.adv summary{cursor:pointer;font-weight:600}.adv summary small,.chip small{opacity:.7;font-weight:400}
 .stat{display:grid;gap:4px;font-size:.85rem}.stat div{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}.stat .warn{color:#e5484d;font-weight:600}.stat span:first-child{opacity:.8}#fresh.warn{color:#e5484d}
+.tabs{display:inline-flex;gap:4px;margin:18px 0 6px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}.tabs button{border:0;background:none;border-radius:999px;padding:8px 16px;font-weight:600;font-size:.9rem;color:var(--mute)}.tabs button[aria-selected="true"]{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
 .note{margin:.5rem 0 0;font-size:.85rem;opacity:.8;line-height:1.4}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div><h1>Kids activities</h1><div class="by">by Sim Lab</div><div class="by" id="fresh"></div></div></header>
+<header><div><h1 id="ttl">Kids activities</h1><div class="by">by Sim Lab</div><div class="by" id="fresh"></div></div></header>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="kids" aria-selected="true">Kids activities</button><button role="tab" data-tab="trip" aria-selected="false">Nordic journey 2027</button></nav>
+<div id="tab-kids">
 
 <div class="tb">
 <div class="wk"><button class="ib" id="prev" aria-label="Previous week">&lsaquo;</button><b id="range"></b><button class="ib" id="next" aria-label="Next week">&rsaquo;</button><button class="link" id="today" hidden>This week</button></div>
@@ -103,6 +106,10 @@ input{font:inherit;width:100%;padding:11px 14px;border-radius:12px;border:1px so
 </section>
 
 <main id="out"></main>
+</div>
+<div id="tab-trip" hidden>
+<!--TRIP-->
+</div>
 </div>
 
 <dialog id="dlg">
@@ -229,6 +236,13 @@ function add(){let v=$("#new").value.trim();if(!v)return;if(!/^https?:\/\//.test
 $("#add").onclick=add;$("#new").onkeydown=e=>{if(e.key==="Enter")add()};
 $("#reset").onclick=()=>{sources=DEFAULTS.map(u=>({url:u,on:true}));store.set("ka.sources.custom",false);renderList();all()};
 
+function showTab(t){const trip=t==="trip";$("#tab-kids").hidden=trip;$("#tab-trip").hidden=!trip;
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+ $("#ttl").textContent=trip?"Nordic journey":"Kids activities";$("#fresh").style.display=trip?"none":"";
+ document.title=trip?"Nordic journey 2027":"Kids activities";
+ try{history.replaceState(null,"",trip?"#trip":location.pathname+location.search)}catch{}window.scrollTo(0,0)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+if(location.hash==="#trip")showTab("trip");
 all();
 </script>
 </body>

@@ -58,6 +58,7 @@ const html = fs.readFileSync('template/index.html', 'utf8')
   .replace('/*EVENTS*/[]/*END*/', () => esc(events))
   .replace('/*RULES*/[]/*END*/', () => esc(meta))
   .replace('/*STATUS*/{}/*END*/', () => esc(STATUS))
+  .replace('<!--TRIP-->', () => fs.existsSync('template/trip.html') ? fs.readFileSync('template/trip.html', 'utf8') : '')
   .replace('__UPDATED__', updated);
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', html);
