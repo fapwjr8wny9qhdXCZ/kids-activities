@@ -38,6 +38,10 @@
 .trip .stop p{margin:8px 0 0;font-size:.93rem}
 .trip .stop.t{padding:10px 14px;background:transparent;border-style:dashed}
 .trip .stop.t:before{width:8px;height:8px;left:-26px;top:16px;border-width:2px}
+.trip .pic{position:relative;margin:-14px -16px 12px;height:180px;overflow:hidden;border-radius:18px 18px 0 0;background:var(--chip)}
+.trip .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.trip .pic a{position:absolute;right:8px;bottom:8px;font-size:.68rem;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px;text-decoration:none;backdrop-filter:blur(4px)}
+@media(min-width:760px){.trip .pic{height:220px}}
 .trip .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .trip .tag{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--ink)}
 .trip .tag svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -106,9 +110,25 @@ const S=[
  {k:"tr2",p:3,d:"14 July",tr:1,t:"Ålen to Oslo",m:["train"],mt:"Rørosbahn through Østerdalen, about 5.5 hours"},
  {k:"kiel",p:3,d:"15 to 16 July",n:1,t:"Oslo to Kiel",m:["ferry","moon"],mt:"Color Line mini-cruise ferry",h:"A relaxed final night at sea, waking up in the Kiel Fjord."},
  {k:"home",p:3,d:"17 July",tr:1,t:"Kiel to Zürich",m:["train"],mt:"Day train (ICE) or ÖBB Nightjet"}];
+const W="https://thumb.wikimedia.org/wikipedia/commons/thumb/",th=(d,f)=>W+d+"/"+f+"/960px-"+f;
+const IMG={
+ gdansk:[th("8/81","Calle_Dlugie_Pobrzeze%2C_Gdansk%2C_Polonia%2C_2013-05-20%2C_DD_06.jpg"),"Gda%C5%84sk","Gdańsk, Długie Pobrzeże"],
+ nida:[th("9/99","Mirties_sl%C4%97nis_nuo_Parnid%C5%BEio_kopos.JPG"),"Curonian_Spit","Curonian Spit dunes"],
+ cesis:["https://upload.wikimedia.org/wikipedia/commons/a/a4/Ergeljuklintis424aug037qg.jpg","Gauja_National_Park","Gauja National Park, Ērgļu klintis"],
+ lahemaa:[th("c/cd","Viru_Bog_at_winter.jpg"),"Lahemaa_National_Park","Viru bog boardwalks (here in winter)"],
+ tallinn:[th("7/70","Raekoja_plats_at_night.jpg"),"Tallinn","Tallinn, Town Hall Square"],
+ stockholm:[th("8/8a","Gamla_stan_September_2014_01.jpg"),"Gamla_Stan","Gamla Stan, Stockholm"],
+ oslo:[th("9/9a","Nationaltheatret_evening.jpg"),"Oslo","Oslo, the National Theatre"],
+ bodo:[th("a/aa","NSB_Di_4_Saltfjell.jpg"),"Nordland_Line","The Nordland Line at Saltfjellet"],
+ hs1:[th("9/9b","0612_Polarlys_departing_from_Geiranger_-_starboard_bow_detailed_-_V-P.jpg"),"Hurtigruten","A Hurtigruten ship"],
+ tromso:[th("b/b9","S%C3%B6rreisa_Lenvik_IMG_4917_senja_solbergfjorden_reisfjorden.JPG"),"Senja","Senja"],
+ hs2:[th("f/f5","Seven-Sisters-2018.jpg"),"Helgeland","Helgeland, the Seven Sisters"],
+ alen:[th("3/33","Rorosmartna_20070220.JPG"),"R%C3%B8ros_Municipality","Røros (here in winter)"],
+ kiel:[th("a/ab","Kiel_Luftaufnahme_02.jpg"),"Kiel_Fjord","Kiel Fjord"]};
+const pic=k=>{const i=IMG[k];return i?`<div class="pic"><img src="${i[0]}" alt="${i[2]}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.pic').remove()"><a href="https://en.wikipedia.org/wiki/${i[1]}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></div>`:""};
 const MI={train:"Train",ferry:"Ferry",car:"Car",walk:"Walking",moon:"Overnight"};
 const tag=m=>`<span class="tag">${I[m]}${MI[m]}</span>`;
-const stop=s=>{const ph=P[s.p];return`<article class="stop ${s.tr?"t":""}" id="st-${s.k}" style="--c:${ph.c}"><div class="d">${s.d}</div><h4>${s.t}</h4>${s.h?`<p>${s.h}</p>`:""}<div class="tags">${s.n?`<span class="tag n">${s.n} night${s.n>1?"s":""}</span>`:""}${s.m.map(tag).join("")}<span class="tag">${s.mt}</span></div></article>`};
+const stop=s=>{const ph=P[s.p];return`<article class="stop ${s.tr?"t":""}" id="st-${s.k}" style="--c:${ph.c}">${pic(s.k)}<div class="d">${s.d}</div><h4>${s.t}</h4>${s.h?`<p>${s.h}</p>`:""}<div class="tags">${s.n?`<span class="tag n">${s.n} night${s.n>1?"s":""}</span>`:""}${s.m.map(tag).join("")}<span class="tag">${s.mt}</span></div></article>`};
 document.getElementById("tripPhases").innerHTML=P.map((ph,i)=>`<section class="phase" id="ph-${ph.id}" style="--c:${ph.c}"><h3><i></i>${ph.name}</h3><div class="when">${ph.when}</div><div class="stops">${S.filter(s=>s.p===i).map(stop).join("")}</div></section>`).join("");
 const nav=document.getElementById("tripNav");
 nav.innerHTML=P.map(ph=>`<button data-p="${ph.id}" style="--c:${ph.c}">${ph.short}</button>`).join("");
